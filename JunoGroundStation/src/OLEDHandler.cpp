@@ -28,6 +28,13 @@ bool OLEDHandler::begin() {
 void OLEDHandler::setInitStatus(bool gpsOk, bool radioOk) {
     gpsInitSuccess = gpsOk;
     radioInitSuccess = radioOk;
+
+    Serial.println("Initialization Status:");
+    Serial.print("GPS: ");
+    Serial.println(gpsOk ? "OK" : "FAIL");
+    Serial.print("Radio: ");
+    Serial.println(radioOk ? "OK" : "FAIL");
+
     
     if (gpsOk && radioOk) {
         currentMode = DISPLAY_WAITING_DATA;
@@ -43,6 +50,7 @@ void OLEDHandler::update(const CombinedTelemetry& telemetry, const GPSInfo& grou
     //Serial.println(currentMode);
     
     // Update display based on mode
+
     switch (currentMode) {
         case DISPLAY_INIT:
             displayInitScreen();
@@ -53,8 +61,10 @@ void OLEDHandler::update(const CombinedTelemetry& telemetry, const GPSInfo& grou
             break;
             
         case DISPLAY_TRACKING_DATA:
-            if (relPos != nullptr) {
-                displayTrackingScreen(telemetry, groundStation, *relPos, batteryPercent);
+            //Serial.println(currentMode);
+            if(telemetry.radio.packetReceived && telemetry.gps.valid) {
+                //Serial.println("Displaying tracking data...");
+                displayTrackingScreen(telemetry, groundStation, relPos, batteryPercent);
             }
             break;
     }
@@ -136,7 +146,9 @@ void OLEDHandler::displayWaitingScreen(const GPSInfo& gpsInfo, int batteryPercen
     display.display();
 }
 
-void OLEDHandler::displayTrackingScreen(const CombinedTelemetry& telemetry, const GPSInfo& groundStation, const relativePosition& relPos, int batteryPercent) {
+void OLEDHandler::displayTrackingScreen(const CombinedTelemetry& telemetry, const GPSInfo& groundStation, const relativePosition* relPos, int batteryPercent) {
+    //Serial.println("Displaying tracking data...");
+
     display.clearDisplay();
     display.setTextSize(1);
     display.setTextColor(WHITE);
@@ -164,17 +176,23 @@ void OLEDHandler::displayTrackingScreen(const CombinedTelemetry& telemetry, cons
     
     // Distance, bearing, and altitude on one line
     display.setCursor(0, 45);
-    if (relPos.distance < 1000) {
-        display.print(relPos.distance, 0);
-        display.print(F("m"));
+
+    if(relPos == nullptr) {
+        display.print(F("No relative position"));
     } else {
-        display.print(relPos.distance / 1000.0, 1);
-        display.print(F("km"));
+        if (relPos->distance < 1000) {
+            display.print(relPos->distance, 0);
+            display.print(F("m"));
+        } else {
+            display.print(relPos->distance / 1000.0, 1);
+            display.print(F("km"));
+        }
+
+        display.setCursor(0, 55);
+        display.print(relPos->bearing, 0);
+        display.print(F(" deg"));
     }
 
-    display.setCursor(0, 55);
-    display.print(relPos.bearing, 0);
-    display.print(F(" deg"));
     display.setCursor(0, 65);
     display.print(F("Alt:"));
     display.print(telemetry.gps.altitude, 0);

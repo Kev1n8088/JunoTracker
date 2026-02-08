@@ -31,7 +31,7 @@ private:
     
     void displayInitScreen();
     void displayWaitingScreen(const GPSInfo& gpsInfo, int batteryPercent);
-    void displayTrackingScreen(const CombinedTelemetry& telemetry, const GPSInfo& groundStation, const relativePosition& relPos, int batteryPercent);
+    void displayTrackingScreen(const CombinedTelemetry& telemetry, const GPSInfo& groundStation, const relativePosition* relPos, int batteryPercent);
     void drawSignalBars(int x, int y, float rssi);
     String formatCoordinate(double coord, bool isLatitude);
     String getFixTypeString(int fixType);

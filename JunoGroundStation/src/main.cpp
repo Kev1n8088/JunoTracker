@@ -285,11 +285,14 @@ void setup() {
   gpsHandler.update();
   GPSInfo initialGps = gpsHandler.getPosition();
   bool gpsOk = (initialGps.fixType >= 0); // GPS module responding
+  Serial.println(gpsOk ? F("GPS initialization successful") : F("GPS initialization failed!"));
   
   // Update OLED with initialization status
   oledHandler.setInitStatus(gpsOk, radioOk);
   
   Serial.println(F("Ground Station initialized successfully"));
+
+
 }
 
 int batteryPercent = 0;
@@ -310,7 +313,7 @@ void loop() {
   bool hasRelativePosition = false;
   
   
-  if (telemetry.radio.packetReceived && telemetry.gps.valid && groundPosition.fixType >= 2) {
+  if (telemetry.radio.packetReceived && telemetry.gps.valid) {
     // Create target position from received telemetry (already converted to proper units)
     position targetPos;
     targetPos.latitude = telemetry.gps.latitude;   // Already in degrees
@@ -330,21 +333,21 @@ void loop() {
     // Serial.print(groundPosition.pos.altitude, 2);
     // Serial.println(F(" m"));
     
-    // Serial.println(F("=== TRACKING DATA ==="));
-    // Serial.print(F("Distance: "));
-    // Serial.print(relPos.distance);
-    // Serial.print(F(" m, Bearing: "));
-    // Serial.print(relPos.bearing);
-    // Serial.print(F("°, Alt Diff: "));
-    // Serial.print(relPos.altitude);
-    // Serial.println(F(" m"));
-    // Serial.print(F("Signal: RSSI="));
-    // Serial.print(telemetry.radio.rssi);
-    // Serial.print(F(" dBm, SNR="));
-    // Serial.print(telemetry.radio.snr);
-    // Serial.println(F(" dB"));
-    // Serial.println(F("=================="));
-    // Serial.println(batteryPercent);
+    Serial.println(F("=== TRACKING DATA ==="));
+    Serial.print(F("Distance: "));
+    Serial.print(relPos.distance);
+    Serial.print(F(" m, Bearing: "));
+    Serial.print(relPos.bearing);
+    Serial.print(F("°, Alt Diff: "));
+    Serial.print(relPos.altitude);
+    Serial.println(F(" m"));
+    Serial.print(F("Signal: RSSI="));
+    Serial.print(telemetry.radio.rssi);
+    Serial.print(F(" dBm, SNR="));
+    Serial.print(telemetry.radio.snr);
+    Serial.println(F(" dB"));
+    Serial.println(F("=================="));
+    Serial.println(batteryPercent);
   }
   
   // Update OLED display
